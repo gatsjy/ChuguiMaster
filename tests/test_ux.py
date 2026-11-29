@@ -478,6 +478,15 @@ class TestLayoutRobustness:
                 f"필요 {needed}px / 가용 {card.available_value_width}px"
             )
 
+    def test_row_number_is_never_clipped(self, window, qt_app):
+        """하객이 100명을 넘으면 NO 칸이 '2…' 처럼 잘려 몇 번째 줄인지 알 수 없었다."""
+        window._model.set_guests(parse_text("\n".join(f"홍{i} 10만원" for i in range(1, 1001))))
+        qt_app.processEvents()
+        table = window._table
+        for row in (99, 999):  # 세 자리, 네 자리
+            index = table.model().index(row, int(Column.NO))
+            assert table.sizeHintForIndex(index).width() <= table.columnWidth(int(Column.NO))
+
     def test_value_font_shrinks_only_when_needed(self, window, qt_app):
         """짧은 값에서는 큰 글씨를 유지해야 한다. 무조건 축소하면 위계가 무너진다."""
         window.resize(300, 700)

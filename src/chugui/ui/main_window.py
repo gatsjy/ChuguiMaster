@@ -637,7 +637,7 @@ class MainWindow(QMainWindow):
         header.setHighlightSections(False)
         header.setSortIndicatorShown(True)
         fixed_widths: dict[Column, int] = {
-            Column.NO: 44,
+            Column.NO: 56,  # 하객 100명이 넘으면 세 자리 번호가 '2…' 로 잘렸다. 네 자리까지 들어간다.
             Column.AMOUNT: 104,
             Column.RELATION: 110,
             Column.ATTENDANCE: 108,
