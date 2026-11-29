@@ -478,6 +478,15 @@ class TestLayoutRobustness:
                 f"필요 {needed}px / 가용 {card.available_value_width}px"
             )
 
+    def test_row_number_is_never_clipped(self, window, qt_app):
+        """하객이 100명을 넘으면 NO 칸이 '2…' 처럼 잘려 몇 번째 줄인지 알 수 없었다."""
+        window._model.set_guests(parse_text("\n".join(f"홍{i} 10만원" for i in range(1, 1001))))
+        qt_app.processEvents()
+        table = window._table
+        for row in (99, 999):  # 세 자리, 네 자리
+            index = table.model().index(row, int(Column.NO))
+            assert table.sizeHintForIndex(index).width() <= table.columnWidth(int(Column.NO))
+
     def test_value_font_shrinks_only_when_needed(self, window, qt_app):
         """짧은 값에서는 큰 글씨를 유지해야 한다. 무조건 축소하면 위계가 무너진다."""
         window.resize(300, 700)
@@ -485,7 +494,9 @@ class TestLayoutRobustness:
         qt_app.processEvents()
         small_value_style = window._card_total.value_label.styleSheet()
 
-        window._card_total.set_value("999,999,999,999,999,999원")
+        # 어떤 대체 글꼴로도 기본 크기에 들어가지 않을 만큼 길게. 테스트는 레트로 폰트를
+        # 등록하지 않아 macOS 의 좁은 시스템 글꼴로는 짧은 값이 그대로 들어가 버렸다.
+        window._card_total.set_value("999,999,999,999,999,999,999,999,999원")
         qt_app.processEvents()
         large_value_style = window._card_total.value_label.styleSheet()
 

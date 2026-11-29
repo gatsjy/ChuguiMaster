@@ -58,6 +58,10 @@ def test_single_click_opens_and_pick_applies(window, qt_app, column, choice, che
 def test_pick_is_undoable(window, qt_app):
     pick(open_editor(window, Column.RELATION), Relation.FAITH.value)
     qt_app.processEvents()
+    # macOS 오프스크린은 목록 팝업이 닫혀도 창 활성을 돌려주지 않아 단축키가 안 먹는다.
+    # 실제 화면에서는 OS 가 돌려준다.
+    window.activateWindow()
+    qt_app.processEvents()
     QTest.keyClick(window, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
     assert window._model.guests[0].relation is Relation.OTHER
 

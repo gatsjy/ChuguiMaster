@@ -139,6 +139,13 @@ class TestDetection:
         assert parse_export_rows(rows) is None
         assert parse_rows(rows)[0].name == "홍길동"
 
+    def test_spaced_header_is_still_read(self):
+        """`비 고` 처럼 글자 사이를 띄운 헤더의 '계좌이체' 가 현금으로 둔갑했다."""
+        rows = [["순번", "성명", "금액", "소속", "비 고"], ["1", "이재오", "50000", "경북대학교병원", "계좌이체"]]
+        guest = parse_rows(rows)[0]
+        assert guest.payment is Payment.TRANSFER
+        assert guest.note == "계좌이체"
+
     def test_tolerates_reordered_and_dropped_columns(self):
         headers = [h for h in EXPORT_HEADERS if h not in ("순번", "감사메시지", "비고")]
         headers.reverse()

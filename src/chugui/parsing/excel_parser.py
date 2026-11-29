@@ -73,12 +73,16 @@ def _norm(value: Any) -> str:
 
 
 def _match_column(headers: Sequence[str], keys: Sequence[str]) -> int | None:
-    """키워드에 가장 잘 맞는 컬럼 인덱스. 긴 키워드가 우선."""
+    """키워드에 가장 잘 맞는 컬럼 인덱스. 긴 키워드가 우선.
+
+    `비 고` 처럼 칸 너비를 맞추려고 글자 사이를 띄운 헤더도 같은 컬럼으로 본다.
+    """
     best_index: int | None = None
     best_length = 0
     for index, header in enumerate(headers):
+        compact = "".join(header.split())
         for key in keys:
-            if key in header and len(key) > best_length:
+            if key in compact and len(key) > best_length:
                 best_index, best_length = index, len(key)
     return best_index
 
