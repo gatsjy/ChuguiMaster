@@ -494,7 +494,9 @@ class TestLayoutRobustness:
         qt_app.processEvents()
         small_value_style = window._card_total.value_label.styleSheet()
 
-        window._card_total.set_value("999,999,999,999,999,999원")
+        # 어떤 대체 글꼴로도 기본 크기에 들어가지 않을 만큼 길게. 테스트는 레트로 폰트를
+        # 등록하지 않아 macOS 의 좁은 시스템 글꼴로는 짧은 값이 그대로 들어가 버렸다.
+        window._card_total.set_value("999,999,999,999,999,999,999,999,999원")
         qt_app.processEvents()
         large_value_style = window._card_total.value_label.styleSheet()
 

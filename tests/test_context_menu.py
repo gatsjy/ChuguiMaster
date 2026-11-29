@@ -157,6 +157,10 @@ class TestTicketQuickSet:
     def test_one_undo_restores_the_whole_change(self, window):
         select_rows(window, [0, 1, 3])
         open_menu(window, 0, choose="대인 2장 + 소인 1장", path=("식권 빠른 설정",))
+        # macOS 오프스크린은 메뉴가 닫혀도 창 활성을 돌려주지 않아 단축키가 안 먹는다.
+        # 실제 화면에서는 OS 가 돌려준다.
+        window.activateWindow()
+        QApplication.processEvents()
         QTest.keyClick(window, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
         assert [(g.adult_tickets, g.child_tickets) for g in window._model.guests] == [
             (1, 0), (1, 0), (0, 0), (1, 0), (1, 0),
